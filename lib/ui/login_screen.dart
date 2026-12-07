@@ -1,5 +1,5 @@
 import 'package:e_commerce/const/AppColors.dart';
-import 'package:e_commerce/ui/home_screen.dart';
+import 'package:e_commerce/ui/bottom_nav.dart';
 import 'package:e_commerce/ui/registration_screen.dart';
 import 'package:e_commerce/widgets/customButton.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -28,7 +28,7 @@ class _LoginScreenState extends State<LoginScreen> {
       if (user.uid.isNotEmpty) {
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(builder: (context) => HomeScreen()),
+          MaterialPageRoute(builder: (context) => BottomNav()),
         );
       } else {
         Fluttertoast.showToast(msg: "Something went wrong");

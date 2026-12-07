@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:e_commerce/const/AppColors.dart';
-import 'package:e_commerce/ui/home_screen.dart';
+import 'package:e_commerce/ui/bottom_nav.dart';
 import 'package:e_commerce/widgets/customButton.dart';
 import 'package:e_commerce/widgets/uihelper.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -34,7 +34,6 @@ class _UserFormState extends State<UserForm> {
   }
 
   sendUserData() async {
-
     final FirebaseAuth _auth = FirebaseAuth.instance;
     var currentUser = _auth.currentUser;
 
@@ -49,7 +48,12 @@ class _UserFormState extends State<UserForm> {
           'gender': _genderController.text,
           'age': _ageController.text,
         })
-        .then((value) => Navigator.pushReplacement(context, MaterialPageRoute(builder: (context)=>HomeScreen())))
+        .then(
+          (value) => Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (context) => BottomNav()),
+          ),
+        )
         .catchError(
           (error) => Fluttertoast.showToast(msg: 'Something went wrong $error'),
         );

@@ -5,10 +5,9 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     // TODO: implement build
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Home'),
-        centerTitle: true,
-      ),
+      body: Center(
+        child: Text('Home Page'),
+      )
     );
   }
 }
