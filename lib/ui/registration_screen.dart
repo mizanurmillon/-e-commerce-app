@@ -1,8 +1,10 @@
 import 'package:e_commerce/const/AppColors.dart';
 import 'package:e_commerce/ui/user_form.dart';
 import 'package:e_commerce/widgets/customButton.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 
 import 'login_screen.dart';
 
@@ -16,9 +18,36 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
 
   TextEditingController _emailController = TextEditingController();
   TextEditingController _passwordController = TextEditingController();
-  TextEditingController _confirmPasswordController = TextEditingController();
   bool _isObscure = true;
-  bool _isObscure2 = true;
+
+  singUp() async{
+    try {
+      final credential = await FirebaseAuth.instance.createUserWithEmailAndPassword(
+        email: _emailController.text,
+        password: _passwordController.text,
+      );
+
+      var user = credential.user;
+
+      print(user!.uid);
+
+      if(user.uid.isNotEmpty){
+        Navigator.push(context, MaterialPageRoute(builder: (context)=>UserForm()));
+      }
+      else{
+        Fluttertoast.showToast(msg: "Something went wrong");
+      }
+
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'weak-password') {
+        Fluttertoast.showToast(msg: "The password provided is too weak.");
+      } else if (e.code == 'email-already-in-use') {
+        Fluttertoast.showToast(msg: "The account already exists for that email.");
+      }
+    } catch (e) {
+      print(e);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -201,76 +230,9 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                             ),
                           ],
                         ),
-                        SizedBox(height: 30),
-                        Row(
-                          children: [
-                            Container(
-                              width: 45,
-                              height: 48,
-                              decoration: BoxDecoration(
-                                color: AppColors.deep_orange,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Icon(
-                                Icons.lock_outline,
-                                color: Colors.white,
-                                size: 20,
-                              ),
-                            ),
-                            SizedBox(width: 10),
-                            Expanded(
-                              child: TextField(
-                                controller: _confirmPasswordController,
-                                obscureText: _isObscure2,
-                                decoration: InputDecoration(
-                                  hintText: 'Confirm Password',
-                                  hintStyle: TextStyle(
-                                    fontSize: 14,
-                                    color: Color(0xFF414041),
-                                  ),
-                                  labelText: 'Confirm Password',
-                                  labelStyle: TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.bold,
-                                    color: AppColors.deep_orange,
-                                  ),
-                                  enabledBorder: UnderlineInputBorder(
-                                    borderSide: BorderSide(
-                                      color: Color(0xFFE4E7EB),
-                                    ),
-                                  ),
-                                  focusedBorder: UnderlineInputBorder(
-                                    borderSide: BorderSide(
-                                      color: AppColors.deep_orange,
-                                    ),
-                                  ),
-                                  suffixIcon: _isObscure2 == true
-                                      ? IconButton(
-                                    onPressed: () {
-                                      setState(() {
-                                        _isObscure2 = false;
-                                      });
-                                    },
-                                    icon: Icon(
-                                      Icons.visibility_off_outlined,
-                                    ),
-                                  )
-                                      : IconButton(
-                                    onPressed: () {
-                                      setState(() {
-                                        _isObscure2 = true;
-                                      });
-                                    },
-                                    icon: Icon(Icons.visibility),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        SizedBox(height: 50),
+                        SizedBox(height: 80),
                         customButton('Continue', () {
-                          Navigator.push(context, MaterialPageRoute(builder: (context)=>UserForm()));
+                          singUp();
                         }),
                         SizedBox(height: 50),
                         Center(

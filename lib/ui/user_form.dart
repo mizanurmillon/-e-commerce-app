@@ -1,7 +1,11 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:e_commerce/const/AppColors.dart';
+import 'package:e_commerce/ui/home_screen.dart';
 import 'package:e_commerce/widgets/customButton.dart';
 import 'package:e_commerce/widgets/uihelper.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 
 class UserForm extends StatefulWidget {
   @override
@@ -27,6 +31,28 @@ class _UserFormState extends State<UserForm> {
       setState(() {
         _dobController.text = "${picked.day}/ ${picked.month}/ ${picked.year}";
       });
+  }
+
+  sendUserData() async {
+
+    final FirebaseAuth _auth = FirebaseAuth.instance;
+    var currentUser = _auth.currentUser;
+
+    CollectionReference _userCollectionRef = FirebaseFirestore.instance
+        .collection('user-form-data');
+    return _userCollectionRef
+        .doc(currentUser!.email)
+        .set({
+          'name': _nameController.text,
+          'phone': _phoneController.text,
+          'dob': _dobController.text,
+          'gender': _genderController.text,
+          'age': _ageController.text,
+        })
+        .then((value) => Navigator.pushReplacement(context, MaterialPageRoute(builder: (context)=>HomeScreen())))
+        .catchError(
+          (error) => Fluttertoast.showToast(msg: 'Something went wrong $error'),
+        );
   }
 
   @override
@@ -123,29 +149,29 @@ class _UserFormState extends State<UserForm> {
                 SizedBox(height: 100),
 
                 customButton('Submit', () {
+                  sendUserData();
                 }),
                 SizedBox(height: 20),
-            SizedBox(
-              width: 400,
-              height: 56,
-              child: ElevatedButton(
-                onPressed: (){
-                  Navigator.pop(context);
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.grey,
-                  elevation: 3,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+                SizedBox(
+                  width: 400,
+                  height: 56,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.grey,
+                      elevation: 3,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                    child: Text(
+                      'Back',
+                      style: TextStyle(color: Colors.white, fontSize: 18),
+                    ),
                   ),
                 ),
-                child: Text(
-                  'Back',
-                  style: TextStyle(
-                      color: Colors.white, fontSize: 18),
-                ),
-              ),
-            )
               ],
             ),
           ),

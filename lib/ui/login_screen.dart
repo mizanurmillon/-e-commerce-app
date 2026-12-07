@@ -1,8 +1,11 @@
 import 'package:e_commerce/const/AppColors.dart';
+import 'package:e_commerce/ui/home_screen.dart';
 import 'package:e_commerce/ui/registration_screen.dart';
 import 'package:e_commerce/widgets/customButton.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 
 class LoginScreen extends StatefulWidget {
   @override
@@ -13,6 +16,50 @@ class _LoginScreenState extends State<LoginScreen> {
   TextEditingController _emailController = TextEditingController();
   TextEditingController _passwordController = TextEditingController();
   bool _isObscure = true;
+
+  singIn() async {
+    try {
+      final credential = await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: _emailController.text,
+        password: _passwordController.text,
+      );
+      var user = credential.user;
+      print(user!.uid);
+      if (user.uid.isNotEmpty) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => HomeScreen()),
+        );
+      } else {
+        Fluttertoast.showToast(msg: "Something went wrong");
+      }
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'user-not-found') {
+        Fluttertoast.showToast(
+          msg: "No user found for that email.",
+        );
+      } else if (e.code == 'wrong-password' ||
+          e.code == 'invalid-credential') {
+        Fluttertoast.showToast(
+          msg: "Invalid email or password.",
+        );
+      } else if (e.code == 'too-many-requests') {
+        Fluttertoast.showToast(
+          msg: "Too many attempts. Please try again later.",
+        );
+      } else if (e.code == 'invalid-email') {
+        Fluttertoast.showToast(
+          msg: "Please enter a valid email address.",
+        );
+      } else {
+        Fluttertoast.showToast(
+          msg: e.message ?? "Login failed.",
+        );
+      }
+    } catch (e) {
+      print(e);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -196,7 +243,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         SizedBox(height: 50),
                         customButton('Sing In', () {
-
+                          singIn();
                         }),
                         SizedBox(height: 50),
                         Center(
@@ -221,12 +268,18 @@ class _LoginScreenState extends State<LoginScreen> {
                                   ),
                                 ),
                                 onTap: () {
-                                  Navigator.push(context, MaterialPageRoute(builder: (context)=>RegistrationScreen()));
-                                }
-                              )
-                            ]
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) =>
+                                          RegistrationScreen(),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ],
                           ),
-                        )
+                        ),
                       ],
                     ),
                   ),
